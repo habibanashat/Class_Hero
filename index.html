@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" href="icon.png">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Class Hero</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Floating background shapes -->
+  <div class="bg-shapes" aria-hidden="true">
+    <div class="shape s1"></div>
+    <div class="shape s2"></div>
+    <div class="shape s3"></div>
+    <div class="shape s4"></div>
+    <div class="shape s5"></div>
+  </div>
+
+  <!-- Dark mode toggle -->
+  <button class="dark-toggle" id="darkToggle" title="Toggle dark mode">🌙</button>
+
+  <!-- ==================== HOME SCREEN ==================== -->
+  <div id="screen-home" class="screen active">
+    <div class="home-center">
+      <div class="home-logo">
+        <span class="logo-icon">🏆</span>
+        <h1 class="logo-title">Class Hero</h1>
+        <p class="logo-sub">The gamified classroom experience</p>
+      </div>
+      <div class="home-buttons">
+        <button class="btn btn-primary btn-lg" onclick="showScreen('screen-setup')">
+          <span class="btn-icon">🎮</span> Start Session
+        </button>
+        <button class="btn btn-secondary btn-lg" onclick="showPreviousSessions()">
+          <span class="btn-icon">📂</span> View Previous Sessions
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SETUP SCREEN ==================== -->
+  <div id="screen-setup" class="screen">
+    <div class="screen-header">
+      <button class="back-btn" onclick="showScreen('screen-home')">← Back</button>
+      <h2>🎯 Setup Session</h2>
+    </div>
+    <div class="setup-container">
+      <!-- Session Info -->
+      <div class="card setup-card">
+        <h3>📋 Session Info</h3>
+        <div class="form-group">
+          <label>Session Name</label>
+          <input type="text" id="sessionName" placeholder="Enter:" />
+        </div>
+        <div class="form-group">
+          <label>Subject</label>
+          <input type="text" id="sessionSubject" placeholder="Enter:" />
+        </div>
+      </div>
+
+      <!-- Add Students -->
+      <div class="card setup-card">
+        <h3>👦 Add Students</h3>
+        <div class="add-student-form">
+          <div class="form-group">
+            <label>Student Name</label>
+            <input type="text" id="newStudentName" placeholder="Enter student name" />
+          </div>
+          <div class="form-group">
+            <label>Choose Avatar</label>
+            <div class="avatar-tabs">
+              <button type="button" class="avatar-tab active" onclick="switchAvatarTab('boy', this)">👦 Boys</button>
+              <button type="button" class="avatar-tab" onclick="switchAvatarTab('girl', this)">👧 Girls</button>
+            </div>
+            <div class="avatar-grid" id="avatarGrid"></div>
+            <input type="hidden" id="selectedAvatar" value="👦" />
+          </div>
+          <button class="btn btn-accent" onclick="addStudent()">+ Add Student</button>
+        </div>
+        <div id="studentList" class="student-list"></div>
+      </div>
+
+      <button class="btn btn-primary btn-lg start-game-btn" onclick="startGame()">
+        🚀 Start Game
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== GAME SCREEN ==================== -->
+  <div id="screen-game" class="screen">
+    <div class="game-header">
+      <div class="game-title-area">
+        <button class="back-btn" onclick="confirmEndSession()">← End Session</button>
+        <div>
+          <h2 id="gameSessionName">Class Hero</h2>
+          <span id="gameSubject" class="subject-badge"></span>
+        </div>
+      </div>
+      <div class="game-tools">
+        <input type="text" id="studentSearch" placeholder="🔍 Search student..." oninput="filterStudents()" />
+        <button class="btn btn-sm btn-secondary" onclick="toggleLeaderboard()">🏆 Leaderboard</button>
+        <button class="btn btn-sm btn-secondary" onclick="showSpinWheel()">🎡 Spin Wheel</button>
+        <button class="btn btn-sm btn-secondary" onclick="showTimer()">⏱ Timer</button>
+        <button class="btn btn-sm btn-danger" onclick="resetSession()">↺ Reset</button>
+      </div>
+    </div>
+
+    <!-- Leaderboard Panel -->
+    <div id="leaderboardPanel" class="leaderboard-panel hidden">
+      <div class="leaderboard-header">
+        <h3>🏆 Leaderboard</h3>
+        <div class="lb-filters">
+          <button class="btn btn-sm btn-secondary active-filter" onclick="filterLeaderboard('all', this)">All</button>
+          <button class="btn btn-sm btn-secondary" onclick="filterLeaderboard('top5', this)">Top 5</button>
+          <button class="btn btn-sm btn-secondary" onclick="filterLeaderboard('top10', this)">Top 10</button>
+        </div>
+      </div>
+      <div id="leaderboardList" class="leaderboard-list"></div>
+    </div>
+
+    <!-- Student Cards Grid -->
+    <div id="studentCards" class="student-cards"></div>
+
+    <!-- Game Action Toolbar (mobile-friendly) -->
+    <div class="action-legend">
+      <span class="legend-item good">+10 Correct</span>
+      <span class="legend-item good">+5 Good Try</span>
+      <span class="legend-item good">+2 Participate</span>
+      <span class="legend-item good">+3 Helped</span>
+      <span class="legend-item bad">-5 Phone</span>
+      <span class="legend-item bad">-3 Talking</span>
+      <span class="legend-item bad">-10 Bad Behavior</span>
+    </div>
+  </div>
+
+  <!-- ==================== SPIN WHEEL MODAL ==================== -->
+  <div id="modal-spin" class="modal hidden">
+    <div class="modal-content spin-modal">
+      <button class="modal-close" onclick="closeModal('modal-spin')">✕</button>
+      <h3>🎡 Spin the Wheel!</h3>
+      <div class="wheel-container">
+        <canvas id="wheelCanvas" width="380" height="380"></canvas>
+        <div class="wheel-pointer">▼</div>
+      </div>
+      <button class="btn btn-primary btn-lg spin-btn" id="spinBtn" onclick="spinWheel()">🎲 Spin!</button>
+      <div id="spinResult" class="spin-result hidden"></div>
+    </div>
+  </div>
+
+  <!-- ==================== TIMER MODAL ==================== -->
+  <div id="modal-timer" class="modal hidden">
+    <div class="modal-content timer-modal">
+      <button class="modal-close" onclick="closeModal('modal-timer')">✕</button>
+      <h3>⏱ Countdown Timer</h3>
+      <div class="timer-choices">
+        <button class="btn btn-secondary timer-preset" onclick="setTimer(30)">30s</button>
+        <button class="btn btn-secondary timer-preset" onclick="setTimer(45)">45s</button>
+        <button class="btn btn-secondary timer-preset" onclick="setTimer(60)">60s</button>
+      </div>
+      <div class="timer-display" id="timerDisplay">00:00</div>
+      <div class="timer-ring">
+        <svg width="200" height="200" viewBox="0 0 200 200">
+          <circle cx="100" cy="100" r="90" fill="none" stroke="var(--border)" stroke-width="10"/>
+          <circle id="timerCircle" cx="100" cy="100" r="90" fill="none" stroke="var(--primary)" stroke-width="10"
+            stroke-dasharray="565" stroke-dashoffset="0" stroke-linecap="round"
+            transform="rotate(-90 100 100)"/>
+        </svg>
+        <div class="timer-center-text" id="timerBigNum">—</div>
+      </div>
+      <div class="timer-controls">
+        <button class="btn btn-primary" id="timerStartBtn" onclick="startTimer()">▶ Start</button>
+        <button class="btn btn-secondary" onclick="pauseTimer()">⏸ Pause</button>
+        <button class="btn btn-danger" onclick="stopTimer()">⏹ Stop</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ACHIEVEMENT TOAST ==================== -->
+  <div id="achievementToast" class="achievement-toast hidden">
+    <div class="toast-content">
+      <span id="toastIcon" class="toast-icon"></span>
+      <div>
+        <div class="toast-title">Achievement Unlocked!</div>
+        <div id="toastMsg" class="toast-msg"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== END SESSION / WINNER SCREEN ==================== -->
+  <div id="screen-winner" class="screen">
+    <div id="confetti-container" class="confetti-container"></div>
+    <div class="winner-content">
+      <div class="trophy-big">🏆</div>
+      <h2 class="winner-title">Session Complete!</h2>
+      <div id="winnerName" class="winner-name"></div>
+      <div id="winnerAvatar" class="winner-avatar-big"></div>
+      <div id="winnerScore" class="winner-score"></div>
+      <div class="winner-top3" id="winnerTop3"></div>
+      <div class="winner-actions">
+        <button class="btn btn-primary btn-lg" onclick="exportJSON()">📥 Export Scores</button>
+        <button class="btn btn-secondary btn-lg" onclick="showScreen('screen-home')">🏠 Home</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PREVIOUS SESSIONS SCREEN ==================== -->
+  <div id="screen-previous" class="screen">
+    <div class="screen-header">
+      <button class="back-btn" onclick="showScreen('screen-home')">← Back</button>
+      <h2>📂 Previous Sessions</h2>
+    </div>
+    <div id="previousList" class="previous-list"></div>
+  </div>
+
+  <!-- ==================== LEVEL UP OVERLAY ==================== -->
+  <div id="levelUpOverlay" class="level-up-overlay hidden">
+    <div class="level-up-box">
+      <div class="level-up-emoji">⭐</div>
+      <h2>Level Up!</h2>
+      <div id="levelUpName"></div>
+      <div id="levelUpLevel"></div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
